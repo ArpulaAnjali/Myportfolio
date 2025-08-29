@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>College Fest 2025 • Ignite</title>
+  <meta name="description" content="One-page responsive website template for a College Fest with events, schedule, registration, sponsors and more." />
+  <style>
+    :root{
+      --bg: #0b1020;
+      --panel: #121933;
+      --muted: #98a2b3;
+      --text: #e6e8ee;
+      --brand: #6d8bff;
+      --brand-2:#22d3ee;
+      --accent: #22c55e;
+      --danger:#ef4444;
+      --ring: rgba(109,139,255,.45);
+      --shadow: 0 10px 35px rgba(0,0,0,.35);
+      --radius: 18px;
+    }
+    *,*::before,*::after{ box-sizing: border-box; }
+    html{ scroll-behavior:smooth; }
+    body{
+      margin:0; font-family: system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, Noto Sans, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji";
+      background: radial-gradient(1200px 500px at 10% -10%, rgba(34,211,238,.15), transparent),
+                  radial-gradient(900px 600px at 110% 20%, rgba(109,139,255,.18), transparent),
+                  var(--bg);
+      color:var(--text);
+      line-height:1.55;
+    }
+
+    /* Utility */
+    .container{ width:min(1100px, 92vw); margin-inline:auto; }
+    .grid{ display:grid; gap:1.25rem; }
+    .btn{ display:inline-flex; align-items:center; gap:.6rem; border:0; padding:.85rem 1.1rem; border-radius:14px; background:linear-gradient(135deg,var(--brand),var(--brand-2)); color:white; font-weight:700; cursor:pointer; box-shadow:var(--shadow); text-decoration:none; }
+    .btn.secondary{ background:#1c2550; box-shadow:none; border:1px solid #2a3570; }
+    .chip{ display:inline-flex; align-items:center; gap:.45rem; padding:.35rem .6rem; border-radius:999px; background:rgba(109,139,255,.15); color:#c7d2fe; border:1px solid rgba(109,139,255,.35); font-size:.8rem; }
+    .card{ background:linear-gradient(180deg, rgba(255,255,255,.04), rgba(255,255,255,.02)); border:1px solid rgba(255,255,255,.06); border-radius:var(--radius); box-shadow:var(--shadow); }
+    .subtle{ color:var(--muted); }
+    .sr-only{ position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
+
+    /* Header */
+    header{ position:sticky; top:0; backdrop-filter:saturate(1.2) blur(10px); background:rgba(11,16,32,.6); border-bottom:1px solid rgba(255,255,255,.06); z-index:50; }
+    .nav{ display:flex; align-items:center; justify-content:space-between; padding: .6rem 0; }
+    .brand{ display:flex; gap:.7rem; align-items:center; font-weight:900; letter-spacing:.5px; }
+    .brand svg{ width:28px; height:28px; }
+    nav ul{ list-style:none; display:flex; gap:1rem; padding:0; margin:0; }
+    nav a{ color:var(--text); text-decoration:none; padding:.6rem .8rem; border-radius:12px; display:inline-block; }
+    nav a:hover, nav a:focus{ background:#1a2346; outline:2px solid transparent; }
+    .menu-btn{ display:none; }
+
+    /* Hero */
+    .hero{ padding: 72px 0 36px; }
+    .hero .wrap{ display:grid; grid-template-columns: 1.1fr .9fr; gap: 2rem; align-items:center; }
+    .headline{ font-size: clamp(2rem, 4vw + 1rem, 3.4rem); line-height:1.1; margin:0 0 .6rem; }
+    .lead{ font-size: clamp(1rem, .6vw + .8rem, 1.15rem); color:var(--muted); margin:0 0 1.2rem; }
+    .hero .cta{ display:flex; gap:.8rem; flex-wrap:wrap; }
+
+    .hero .art{ position:relative; aspect-ratio: 1/1; border-radius:var(--radius); overflow:hidden; }
+    .hero .art::before{
+      content:""; position:absolute; inset:0; background: radial-gradient(200px 200px at 20% 20%, rgba(34,211,238,.25), transparent), radial-gradient(300px 300px at 80% 80%, rgba(109,139,255,.25), transparent);
+    }
+    .hero .art svg{ position:absolute; inset:0; width:100%; height:100%; filter: drop-shadow(0 10px 25px rgba(0,0,0,.35)); }
+
+    /* Stats */
+    .stats{ padding: 8px 0 40px; }
+    .stats .grid{ grid-template-columns: repeat(4,1fr); }
+    .stat{ padding:1rem; text-align:center; }
+    .stat .num{ font-size:1.8rem; font-weight:900; }
+
+    /* Section */
+    section{ padding:64px 0; }
+    section h2{ font-size: clamp(1.5rem, 2vw + .7rem, 2.2rem); margin:0 0 .25rem; }
+    section p.header{ margin:0 0 1.2rem; color:var(--muted); }
+
+    /* Events */
+    .events .grid{ grid-template-columns: repeat(3,1fr); }
+    .event{ padding:1rem; display:grid; gap:.7rem; }
+    .event .tag{ font-size:.75rem; }
+
+    /* Schedule */
+    .schedule .grid{ grid-template-columns: 1fr 1fr; }
+    .slot{ padding:1rem; display:grid; grid-template-columns: 110px 1fr; gap:1rem; align-items:flex-start; }
+    .slot time{ font-weight:700; color:#dbe2ff; }
+
+    /* Speakers */
+    .speakers .grid{ grid-template-columns: repeat(4,1fr); }
+    .speaker{ padding:1rem; display:grid; gap:.6rem; text-align:center; }
+    .avatar{ width:88px; height:88px; border-radius:999px; margin:0 auto; background:linear-gradient(135deg, #263268, #1b2652); display:grid; place-items:center; border:1px solid rgba(255,255,255,.08); }
+
+    /* Gallery */
+    .gallery .grid{ grid-template-columns: repeat(4,1fr); }
+    .gallery img{ width:100%; height:160px; object-fit:cover; border-radius:14px; border:1px solid rgba(255,255,255,.06); }
+
+    /* Sponsors */
+    .sponsors .logos{ display:grid; grid-template-columns: repeat(6, 1fr); gap:1rem; }
+    .logo{ background:#0e1533; border:1px dashed #263268; border-radius:14px; height:70px; display:grid; place-items:center; color:#c7d2fe; font-weight:700; letter-spacing:.5px; }
+
+    /* FAQ */
+    .faq details{ background:linear-gradient(180deg, rgba(255,255,255,.04), rgba(255,255,255,.02)); border:1px solid rgba(255,255,255,.08); border-radius:14px; padding:1rem; }
+    .faq details summary{ cursor:pointer; font-weight:700; }
+
+    /* Register */
+    form{ display:grid; gap:.8rem; }
+    input, select, textarea{ width:100%; padding:.8rem .9rem; border-radius:12px; border:1px solid #2a3570; background:#0e1533; color:var(--text); outline:none; }
+    input:focus, select:focus, textarea:focus{ border-color: var(--brand-2); box-shadow: 0 0 0 4px var(--ring); }
+    .two{ display:grid; grid-template-columns: 1fr 1fr; gap:.8rem; }
+    .notice{ font-size:.9rem; color:#cbd5e1; }
+    .error{ color:var(--danger); font-size:.85rem; }
+    .success{ color:var(--accent); font-weight:700; }
+
+    /* Contact */
+    .contact .card{ padding:1rem; }
+
+    /* Footer */
+    footer{ padding:48px 0; color:var(--muted); text-align:center; border-top:1px solid rgba(255,255,255,.06); }
+
+    /* Responsive */
+    @media (max-width: 960px){
+      .hero .wrap{ grid-template-columns: 1fr; }
+      .stats .grid{ grid-template-columns: repeat(2,1fr); }
+      .events .grid{ grid-template-columns: repeat(2,1fr); }
+      .speakers .grid{ grid-template-columns: repeat(2,1fr); }
+      .schedule .grid{ grid-template-columns: 1fr; }
+      .gallery .grid{ grid-template-columns: repeat(3,1fr); }
+      .sponsors .logos{ grid-template-columns: repeat(3,1fr); }
+      nav ul{ display:none; position:absolute; right:1rem; top:64px; background:#0e1533; border:1px solid #24306b; padding:.6rem; border-radius:12px; flex-direction:column; min-width: 200px; }
+      .menu-btn{ display:inline-flex; }
+      .menu-open nav ul{ display:flex; }
+    }
+    @media (max-width: 540px){
+      .events .grid, .speakers .grid, .gallery .grid{ grid-template-columns: 1fr; }
+      .two{ grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Header -->
+  <header>
+    <div class="container nav" role="navigation" aria-label="Primary">
+      <a class="brand" href="#home" aria-label="College Fest Home">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M4 14L12 3l8 11-8 8-8-8Z" stroke="url(#g)" stroke-width="2"/>
+          <defs>
+            <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+              <stop stop-color="#6d8bff"/><stop offset="1" stop-color="#22d3ee"/>
+            </linearGradient>
+          </defs>
+        </svg>
+        <span>IGNITE&nbsp;’25</span>
+      </a>
+      <button class="btn secondary menu-btn" aria-expanded="false" aria-controls="menu">☰ Menu</button>
+      <nav id="menu">
+        <ul>
+          <li><a href="#about">About</a></li>
+          <li><a href="#events">Events</a></li>
+          <li><a href="#schedule">Schedule</a></li>
+          <li><a href="#speakers">Speakers</a></li>
+          <li><a href="#gallery">Gallery</a></li>
+          <li><a href="#sponsors">Sponsors</a></li>
+          <li><a href="#faq">FAQ</a></li>
+          <li><a href="#register">Register</a></li>
+          <li><a href="#contact">Contact</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Hero -->
+  <main id="home" class="hero">
+    <div class="container wrap">
+      <div>
+        <div class="chip" aria-hidden="true">27–29 Nov 2025 • Pune Campus</div>
+        <h1 class="headline">Where ideas spark, teams collide, and legends are made.</h1>
+        <p class="lead">IGNITE ’25 is our annual inter-college fest packed with tech, cultural, and sports events. Three days of hackathons, band battles, esports, workshops, and food trucks—open to everyone.</p>
+        <div class="cta">
+          <a class="btn" href="#register">Register Now</a>
+          <a class="btn secondary" href="#events">Explore Events</a>
+        </div>
+        <p class="subtle" style="margin-top:1rem">Fest starts in <span id="countdown" aria-live="polite">—</span></p>
+      </div>
+      <div class="art card" aria-hidden="true">
+        <svg viewBox="0 0 600 600" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="lg" x1="0" y1="0" x2="1" y2="1">
+              <stop stop-color="#6d8bff"/><stop offset="1" stop-color="#22d3ee"/>
+            </linearGradient>
+          </defs>
+          <g opacity="0.9">
+            <circle cx="120" cy="110" r="60" stroke="url(#lg)" stroke-width="6" fill="none"/>
+            <rect x="220" y="70" width="140" height="140" rx="28" stroke="url(#lg)" stroke-width="6" fill="none"/>
+            <path d="M420 200l120 70-120 70-120-70 120-70Z" stroke="url(#lg)" stroke-width="6" fill="none"/>
+            <circle cx="200" cy="370" r="90" stroke="url(#lg)" stroke-width="6" fill="none"/>
+            <rect x="330" y="330" width="180" height="180" rx="36" stroke="url(#lg)" stroke-width="6" fill="none"/>
+          </g>
+        </svg>
+      </div>
+    </div>
+  </main>
+
+  <!-- Quick stats -->
+  <section class="stats">
+    <div class="container grid">
+      <div class="stat card"><div class="num" aria-label="30 events">30+</div><div class="subtle">Events</div></div>
+      <div class="stat card"><div class="num" aria-label="4 stages">4</div><div class="subtle">Stages</div></div>
+      <div class="stat card"><div class="num" aria-label="5,000 attendees">5K</div><div class="subtle">Attendees</div></div>
+      <div class="stat card"><div class="num" aria-label="₹2 lakh prizes">₹2L</div><div class="subtle">In Prizes</div></div>
+    </div>
+  </section>
+
+  <!-- About -->
+  <section id="about" class="container">
+    <h2>About the Fest</h2>
+    <p class="header">A student-run celebration of innovation, culture, and sport. All proceeds support campus clubs, scholarships, and community initiatives.</p>
+    <div class="card" style="padding:1rem">
+      <p>Expect back-to-back action: sunrise yoga, code sprints, design jams, standup comedy, film screenings, workshops led by industry mentors, and the grand night concert. Food courts and maker booths run throughout.</p>
+    </div>
+  </section>
+
+  <!-- Events -->
+  <section id="events" class="events container">
+    <h2>Featured Events</h2>
+    <p class="header">Tech • Cultural • Sports — something for everyone.</p>
+    <div class="grid">
+      <article class="event card" aria-labelledby="e1">
+        <div class="tag chip">Hackathon</div>
+        <h3 id="e1">24‑Hour Campus Hack</h3>
+        <p class="subtle">Build solutions for sustainability, health, and education. Tracks for beginner & pro.</p>
+        <div><span class="chip">Team of 2–4</span> <span class="chip">₹50k Prize</span></div>
+      </article>
+      <article class="event card" aria-labelledby="e2">
+        <div class="tag chip">Cultural</div>
+        <h3 id="e2">Battle of Bands</h3>
+        <p class="subtle">Electric night featuring indie, rock, and fusion. Crowd voting decides finalists.</p>
+        <div><span class="chip">8 Finalists</span> <span class="chip">Main Stage</span></div>
+      </article>
+      <article class="event card" aria-labelledby="e3">
+        <div class="tag chip">Esports</div>
+        <h3 id="e3">Arena Showdown</h3>
+        <p class="subtle">LAN tournament with live casters and LED wall. FPS + MOBA brackets.</p>
+        <div><span class="chip">Solo/Teams</span> <span class="chip">₹25k Prize</span></div>
+      </article>
+      <article class="event card" aria-labelledby="e4">
+        <div class="tag chip">Sports</div>
+        <h3 id="e4">Street Football Cup</h3>
+        <p class="subtle">5‑a‑side matches under lights. Knockout through finals.</p>
+        <div><span class="chip">Teams of 7</span> <span class="chip">Turf Ground</span></div>
+      </article>
+      <article class="event card" aria-labelledby="e5">
+        <div class="tag chip">Design</div>
+        <h3 id="e5">Poster Jam</h3>
+        <p class="subtle">Create the official IGNITE ’25 poster in 90 minutes. Tablets welcome.</p>
+        <div><span class="chip">Solo</span> <span class="chip">Top 3 Featured</span></div>
+      </article>
+      <article class="event card" aria-labelledby="e6">
+        <div class="tag chip">Film</div>
+        <h3 id="e6">48‑Hr Film Race</h3>
+        <p class="subtle">Write, shoot, and edit a short film over a weekend. Screening on Day 3.</p>
+        <div><span class="chip">Team of 3–6</span> <span class="chip">₹30k Prize</span></div>
+      </article>
+    </div>
+  </section>
+
+  <!-- Schedule -->
+  <section id="schedule" class="schedule container">
+    <h2>3‑Day Schedule</h2>
+    <p class="header">High‑level agenda. Detailed slots will be posted on the app & notice board.</p>
+    <div class="grid">
+      <div class="card slot">
+        <time datetime="2025-11-27">Thu, 27 Nov</time>
+        <div>
+          <div><strong>Opening Ceremony</strong> • 9:30 AM • Main Quad</div>
+          <div><strong>Workshops</strong> • 11:00 AM – 4:00 PM • CS Block</div>
+          <div><strong>Street Football Heats</strong> • 6:00 PM • Turf</div>
+        </div>
+      </div>
+      <div class="card slot">
+        <time datetime="2025-11-28">Fri, 28 Nov</time>
+        <div>
+          <div><strong>Campus Hack</strong> • 9:00 AM start • Innovation Lab</div>
+          <div><strong>Poster Jam</strong> • 2:00 PM • Design Studio</div>
+          <div><strong>Movie Marathon</strong> • 7:30 PM • Auditorium</div>
+        </div>
+      </div>
+      <div class="card slot">
+        <time datetime="2025-11-29">Sat, 29 Nov</time>
+        <div>
+          <div><strong>Esports Finals</strong> • 10:00 AM • Arena</div>
+          <div><strong>Battle of Bands</strong> • 6:00 PM • Main Stage</div>
+          <div><strong>Awards & Concert</strong> • 8:30 PM • Main Stage</div>
+        </div>
+      </div>
+      <div class="card slot">
+        <time aria-hidden="true">All Days</time>
+        <div>
+          <div><strong>Food Court</strong> • 10:00 AM – 10:00 PM</div>
+          <div><strong>Club Expo</strong> • 11:00 AM – 6:00 PM</div>
+          <div><strong>Help Desk</strong> • 9:00 AM – 9:00 PM</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Speakers -->
+  <section id="speakers" class="speakers container">
+    <h2>Guest Speakers</h2>
+    <p class="header">Industry pros and alumni sharing journeys and hard‑won lessons.</p>
+    <div class="grid">
+      <article class="speaker card">
+        <div class="avatar" aria-hidden="true">AI</div>
+        <strong>Aria Iyer</strong>
+        <span class="subtle">ML Researcher @ OpenVision</span>
+      </article>
+      <article class="speaker card">
+        <div class="avatar" aria-hidden="true">UX</div>
+        <strong>Rohit Menon</strong>
+        <span class="subtle">Product Designer @ Orbit</span>
+      </article>
+      <article class="speaker card">
+        <div class="avatar" aria-hidden="true">CT</div>
+        <strong>Nisha Patil</strong>
+        <span class="subtle">CTO @ Finwise</span>
+      </article>
+      <article class="speaker card">
+        <div class="avatar" aria-hidden="true">ED</div>
+        <strong>Prof. K. Srinivas</strong>
+        <span class="subtle">Dean, Engineering</span>
+      </article>
+    </div>
+  </section>
+
+  <!-- Gallery -->
+  <section id="gallery" class="gallery container">
+    <h2>Glimpses from last year</h2>
+    <p class="header">Drop in your own photos later — placeholders below.</p>
+    <div class="grid">
+      <img alt="Concert lights" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='640' height='480'%3E%3Crect width='100%25' height='100%25' fill='%231b2652'/%3E%3Ctext x='50%25' y='50%25' dominant-baseline='middle' text-anchor='middle' fill='%23c7d2fe' font-size='24' font-family='sans-serif'%3EPhoto Placeholder%3C/text%3E%3C/svg%3E"/>
+      <img alt="Crowd cheering" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='640' height='480'%3E%3Crect width='100%25' height='100%25' fill='%231b2652'/%3E%3Ctext x='50%25' y='50%25' dominant-baseline='middle' text-anchor='middle' fill='%23c7d2fe' font-size='24' font-family='sans-serif'%3EPhoto Placeholder%3C/text%3E%3C/svg%3E"/>
+      <img alt="Hackathon teams" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='640' height='480'%3E%3Crect width='100%25' height='100%25' fill='%231b2652'/%3E%3Ctext x='50%25' y='50%25' dominant-baseline='middle' text-anchor='middle' fill='%23c7d2fe' font-size='24' font-family='sans-serif'%3EPhoto Placeholder%3C/text%3E%3C/svg%3E"/>
+      <img alt="Workshops" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='640' height='480'%3E%3Crect width='100%25' height='100%25' fill='%231b2652'/%3E%3Ctext x='50%25' y='50%25' dominant-baseline='middle' text-anchor='middle' fill='%23c7d2fe' font-size='24' font-family='sans-serif'%3EPhoto Placeholder%3C/text%3E%3C/svg%3E"/>
+    </div>
+  </section>
+
+  <!-- Sponsors -->
+  <section id="sponsors" class="sponsors container">
+    <h2>Partners & Sponsors</h2>
+    <p class="header">Thanks to our supporters making IGNITE ’25 possible.</p>
+    <div class="logos">
+      <div class="logo">ALPHA</div>
+      <div class="logo">BYTECO</div>
+      <div class="logo">SOLARIS</div>
+      <div class="logo">INNOTECH</div>
+      <div class="logo">PIXEL</div>
+      <div class="logo">NIMBUS</div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section id="faq" class="faq container">
+    <h2>FAQs</h2>
+    <div class="grid">
+      <details open>
+        <summary>Who can participate?</summary>
+        <p>Students from any college with a valid ID. Some events allow open entries; see rules per event.</p>
+      </details>
+      <details>
+        <summary>Is there an entry fee?</summary>
+        <p>Campus entry is free. Certain competitive events have nominal registration fees (₹100–₹500).</p>
+      </details>
+      <details>
+        <summary>Will certificates be issued?</summary>
+        <p>Yes. Participation and winner certificates will be issued digitally within 7 business days.</p>
+      </details>
+    </div>
+  </section>
+
+  <!-- Register -->
+  <section id="register" class="container">
+    <h2>Register</h2>
+    <p class="header">Fill the form to receive your QR pass by email. Team registrations: add teammate details in the notes.</p>
+    <div class="card" style="padding:1rem">
+      <form id="regForm" novalidate>
+        <div class="two">
+          <div>
+            <label for="name">Full Name</label>
+            <input id="name" name="name" placeholder="Your name" autocomplete="name" required />
+            <div class="error" id="e-name" aria-live="polite"></div>
+          </div>
+          <div>
+            <label for="email">Email</label>
+            <input id="email" name="email" type="email" placeholder="you@example.com" autocomplete="email" required />
+            <div class="error" id="e-email" aria-live="polite"></div>
+          </div>
+        </div>
+        <div class="two">
+          <div>
+            <label for="college">College</label>
+            <input id="college" name="college" placeholder="Your college name" required />
+            <div class="error" id="e-college" aria-live="polite"></div>
+          </div>
+          <div>
+            <label for="event">Event</label>
+            <select id="event" name="event" required>
+              <option value="">Select an event</option>
+              <option>Campus Hack</option>
+              <option>Battle of Bands</option>
+              <option>Arena Showdown</option>
+              <option>Street Football Cup</option>
+              <option>Poster Jam</option>
+              <option>48‑Hr Film Race</option>
+            </select>
+            <div class="error" id="e-event" aria-live="polite"></div>
+          </div>
+        </div>
+        <div>
+          <label for="notes">Notes</label>
+          <textarea id="notes" name="notes" rows="4" placeholder="Team members, special requirements, etc."></textarea>
+        </div>
+        <label class="notice"><input type="checkbox" id="agree" required /> I agree to the code of conduct and event rules.</label>
+        <div class="error" id="e-agree" aria-live="polite"></div>
+        <button class="btn" type="submit">Get QR Pass</button>
+        <p id="formMsg" class="subtle" role="status" style="margin:.6rem 0 0"></p>
+      </form>
+    </div>
+  </section>
+
+  <!-- Contact -->
+  <section id="contact" class="contact container">
+    <h2>Contact</h2>
+    <p class="header">Need help or want to partner? Reach the student committee.</p>
+    <div class="grid">
+      <div class="card">
+        <h3>Help Desk</h3>
+        <p>Email: <a href="mailto:ignite@college.edu">ignite@college.edu</a><br/>Phone: <a href="tel:+911234567890">+91 12345 67890</a></p>
+      </div>
+      <div class="card">
+        <h3>Venue</h3>
+        <p>Main Campus, Innovation Lab & Central Ground<br/>Pune, Maharashtra</p>
+      </div>
+      <div class="card">
+        <h3>Follow</h3>
+        <p><a href="#">Instagram</a> • <a href="#">YouTube</a> • <a href="#">X</a></p>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="container">
+      <p>© 2025 IGNITE College Fest · Built with ❤️ by the Student Dev Club</p>
+      <p><a href="#home">Back to top</a></p>
+    </div>
+  </footer>
+
+  <script>
+    // Mobile menu toggle
+    const header = document.querySelector('header');
+    const menuBtn = document.querySelector('.menu-btn');
+    const html = document.documentElement;
+    menuBtn.addEventListener('click', () => {
+      const open = html.classList.toggle('menu-open');
+      menuBtn.setAttribute('aria-expanded', String(open));
+    });
+
+    // Countdown to fest start (set to Nov 27, 2025 09:00 IST)
+    const countdownEl = document.getElementById('countdown');
+    const startDate = new Date('2025-11-27T09:00:00+05:30').getTime();
+    function tick(){
+      const now = Date.now();
+      const diff = startDate - now;
+      if(diff <= 0){ countdownEl.textContent = 'We are live!'; return; }
+      const d = Math.floor(diff / (1000*60*60*24));
+      const h = Math.floor(diff / (1000*60*60)) % 24;
+      const m = Math.floor(diff / (1000*60)) % 60;
+      countdownEl.textContent = `${d}d ${h}h ${m}m`;
+      requestAnimationFrame(() => setTimeout(tick, 1000));
+    }
+    tick();
+
+    // Simple form validation + fake submit
+    const form = document.getElementById('regForm');
+    const msg = document.getElementById('formMsg');
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      let ok = true;
+      const f = new FormData(form);
+      const name = f.get('name')?.toString().trim();
+      const email = f.get('email')?.toString().trim();
+      const college = f.get('college')?.toString().trim();
+      const event = f.get('event')?.toString().trim();
+      const agree = document.getElementById('agree').checked;
+
+      function setErr(id, text){ const el = document.getElementById(id); el.textContent = text || ''; }
+      setErr('e-name'); setErr('e-email'); setErr('e-college'); setErr('e-event'); setErr('e-agree');
+
+      if(!name){ ok=false; setErr('e-name','Please enter your name.'); }
+      if(!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){ ok=false; setErr('e-email','Enter a valid email.'); }
+      if(!college){ ok=false; setErr('e-college','Your college is required.'); }
+      if(!event){ ok=false; setErr('e-event','Select an event.'); }
+      if(!agree){ ok=false; setErr('e-agree','You must accept the rules.'); }
+
+      if(!ok){ msg.textContent = ''; return; }
+
+      // Simulate success
+      msg.innerHTML = '<span class="success">Success!</span> Check your inbox for the QR pass.';
+      form.reset();
+    });
+
+    // Smooth scroll focus management for accessibility
+    document.querySelectorAll('a[href^="#"]').forEach(a => {
+      a.addEventListener('click', (e) => {
+        const id = a.getAttribute('href').slice(1);
+        const target = document.getElementById(id);
+        if(target){
+          target.setAttribute('tabindex','-1');
+          setTimeout(()=> target.focus(), 400);
+        }
+      })
+    })
+  </script>
+</body>
+</html>
