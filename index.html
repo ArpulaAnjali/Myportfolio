@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Library Management System — Factory Method (single-file)</title>
+  <style>
+    body{font-family: Inter, system-ui, sans-serif;max-width:900px;margin:28px auto;padding:12px}
+    header{display:flex;align-items:center;gap:18px}
+    h1{margin:0;font-size:1.3rem}
+    .card{border:1px solid #ddd;border-radius:8px;padding:12px;margin-top:12px}
+    label{display:block;margin-top:8px;font-size:0.9rem}
+    input,select,textarea{width:100%;padding:6px;margin-top:4px;border-radius:6px;border:1px solid #ccc}
+    button{margin-top:10px;padding:8px 12px;border-radius:8px;border:none;background:#0b63d6;color:white}
+    ul{list-style:none;padding-left:0}
+    li{padding:8px;border-bottom:1px dashed #eee}
+    .meta{font-size:0.85rem;color:#444}
+    .type-pill{display:inline-block;padding:4px 8px;border-radius:999px;background:#eee;font-size:0.8rem;margin-right:6px}
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Library Management System — Factory Method Pattern</h1>
+  </header>
+
+  <section class="card">
+    <strong>Add new item</strong>
+    <form id="itemForm">
+      <label>Type
+        <select id="typeSelect">
+          <option value="book">Book</option>
+          <option value="magazine">Magazine</option>
+          <option value="dvd">DVD</option>
+        </select>
+      </label>
+
+      <label>Title
+        <input id="title" required />
+      </label>
+
+      <label>Creator (Author / Director / Editor)
+        <input id="creator" />
+      </label>
+
+      <label>Year
+        <input id="year" type="number" min="1000" max="9999" />
+      </label>
+
+      <label id="extraLabel">Pages / Issue / Duration (mins)
+        <input id="extra" />
+      </label>
+
+      <button type="submit">Add to library</button>
+    </form>
+  </section>
+
+  <section class="card">
+    <strong>Library Items</strong>
+    <ul id="itemsList"></ul>
+  </section>
+
+  <section class="card">
+    <strong>Pattern notes</strong>
+    <p class="meta">This example shows a <em>Factory Method / Simple Factory</em> approach in plain JavaScript. The Factory creates instances of concrete LibraryItem classes (Book, Magazine, DVD) and returns them as the common base type. The UI uses the factory to add and render items.</p>
+  </section>
+
+  <script>
+    // ======= Domain model =======
+    // Base class / interface for library items
+    class LibraryItem {
+      constructor({id, title, creator, year}){
+        this.id = id || (Date.now() + Math.random()).toString(36).slice(2,9);
+        this.title = title;
+        this.creator = creator;
+        this.year = year;
+      }
+
+      // Polymorphic method — subclasses override this
+      getInfo(){
+        return `${this.title} (${this.year || 'n/a'})`;
+      }
+    }
+
+    // Concrete products
+    class Book extends LibraryItem {
+      constructor(props){
+        super(props);
+        this.pages = props.pages || null;
+      }
+      getInfo(){
+        return `Book — ${this.title} by ${this.creator || 'Unknown'} (${this.year || 'n/a'}) ${this.pages ? '- ' + this.pages + ' pages' : ''}`;
+      }
+    }
+
+    class Magazine extends LibraryItem {
+      constructor(props){
+        super(props);
+        this.issue = props.issue || null;
+      }
+      getInfo(){
+        return `Magazine — ${this.title}${this.issue ? ' (Issue: ' + this.issue + ')' : ''} ${this.year ? '- ' + this.year : ''}`;
+      }
+    }
+
+    class DVD extends LibraryItem {
+      constructor(props){
+        super(props);
+        this.duration = props.duration || null; // minutes
+      }
+      getInfo(){
+        return `DVD — ${this.title}${this.creator ? ' directed by ' + this.creator : ''} ${this.duration ? '- ' + this.duration + ' min' : ''}`;
+      }
+    }
+
+    // ======= Factory Method / Simple Factory =======
+    // We implement a static factory with a simple "create" method.
+    // In a classic Factory Method pattern you'd have Creator classes with a factory method
+    // that may be overridden by subclasses. For clarity and compactness we use a single factory here.
+    class LibraryItemFactory {
+      // type: 'book' | 'magazine' | 'dvd'
+      static create(type, props){
+        switch(type){
+          case 'book':
+            return new Book(props);
+          case 'magazine':
+            return new Magazine(props);
+          case 'dvd':
+            return new DVD(props);
+          default:
+            throw new Error('Unknown item type: ' + type);
+        }
+      }
+    }
+
+    // ======= Simple in-memory repository =======
+    const LibraryRepo = {
+      items: [],
+      add(item){ this.items.push(item); },
+      remove(id){ this.items = this.items.filter(i => i.id !== id); },
+      list(){ return this.items.slice(); }
+    };
+
+    // ======= UI glue =======
+    const form = document.getElementById('itemForm');
+    const typeSelect = document.getElementById('typeSelect');
+    const titleInput = document.getElementById('title');
+    const creatorInput = document.getElementById('creator');
+    const yearInput = document.getElementById('year');
+    const extraInput = document.getElementById('extra');
+    const extraLabel = document.getElementById('extraLabel');
+    const itemsList = document.getElementById('itemsList');
+
+    function updateExtraLabel(){
+      const t = typeSelect.value;
+      if(t === 'book') extraLabel.textContent = 'Pages';
+      else if(t === 'magazine') extraLabel.textContent = 'Issue Number';
+      else if(t === 'dvd') extraLabel.textContent = 'Duration (minutes)';
+    }
+    updateExtraLabel();
+    typeSelect.addEventListener('change', updateExtraLabel);
+
+    function render(){
+      itemsList.innerHTML = '';
+      const items = LibraryRepo.list();
+      if(items.length === 0){
+        itemsList.innerHTML = '<li class="meta">No items yet — add some above.</li>';
+        return;
+      }
+      for(const it of items){
+        const li = document.createElement('li');
+        const pill = document.createElement('span');
+        pill.className = 'type-pill';
+        pill.textContent = it.constructor.name;
+        const title = document.createElement('strong');
+        title.textContent = it.title || '(untitled)';
+        const info = document.createElement('div');
+        info.className = 'meta';
+        info.textContent = it.getInfo();
+        const btn = document.createElement('button');
+        btn.style.marginLeft = '8px';
+        btn.textContent = 'Remove';
+        btn.addEventListener('click', ()=>{ LibraryRepo.remove(it.id); render(); });
+
+        li.appendChild(pill);
+        li.appendChild(title);
+        li.appendChild(document.createElement('div')).appendChild(info);
+        li.appendChild(btn);
+        itemsList.appendChild(li);
+      }
+    }
+
+    form.addEventListener('submit', (e)=>{
+      e.preventDefault();
+      const type = typeSelect.value;
+      const props = {
+        title: titleInput.value.trim(),
+        creator: creatorInput.value.trim(),
+        year: yearInput.value ? Number(yearInput.value) : null
+      };
+      if(type === 'book') props.pages = extraInput.value ? Number(extraInput.value) : null;
+      if(type === 'magazine') props.issue = extraInput.value || null;
+      if(type === 'dvd') props.duration = extraInput.value ? Number(extraInput.value) : null;
+
+      try{
+        const item = LibraryItemFactory.create(type, props);
+        LibraryRepo.add(item);
+        // quick reset
+        titleInput.value = '';
+        creatorInput.value = '';
+        yearInput.value = '';
+        extraInput.value = '';
+        render();
+      }catch(err){
+        alert(err.message);
+      }
+    });
+
+    // seed sample data
+    LibraryRepo.add(LibraryItemFactory.create('book',{title:'The Pragmatic Programmer',creator:'Andrew Hunt & David Thomas',year:1999,pages:352}));
+    LibraryRepo.add(LibraryItemFactory.create('magazine',{title:'JS Monthly',issue:'2025-08',year:2025}));
+    LibraryRepo.add(LibraryItemFactory.create('dvd',{title:'The Matrix',creator:'The Wachowskis',year:1999,duration:136}));
+    render();
+
+    // Export for console experimentation
+    window.LMS = {LibraryItemFactory, LibraryRepo, Book, Magazine, DVD};
+  </script>
+</body>
+</html>
