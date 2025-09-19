@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Online Food Management — Design Patterns Demo</title>
+  <style>
+    body{font-family:Inter,system-ui,Segoe UI,Roboto,Arial;margin:0;padding:20px;background:#f6f7fb;color:#111}
+    header{display:flex;justify-content:space-between;align-items:center}
+    h1{font-size:20px;margin:0}
+    .app{display:grid;grid-template-columns:1fr 360px;gap:20px;margin-top:18px}
+    .card{background:#fff;border-radius:10px;padding:14px;box-shadow:0 6px 20px rgba(20,20,50,0.06)}
+    .menu-item{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px dashed #eee}
+    .menu-item:last-child{border-bottom:0}
+    button{border:0;padding:8px 10px;border-radius:8px;cursor:pointer}
+    .btn-primary{background:#2b6ef6;color:#fff}
+    .btn-ghost{background:transparent;border:1px solid #ddd}
+    .small{font-size:13px;padding:6px 8px}
+    .muted{color:#666;font-size:13px}
+    .row{display:flex;gap:8px;align-items:center}
+    .spacer{flex:1}
+    ul{padding-left:14px;margin:8px 0}
+    .cart-item{display:flex;justify-content:space-between;padding:6px 0}
+    .controls{display:flex;gap:6px}
+    .log{height:120px;overflow:auto;background:#0f1724;color:#e6eef8;padding:8px;border-radius:6px;font-family:monospace;font-size:12px}
+    footer{margin-top:12px;font-size:13px;color:#444}
+    select, input[type=number]{padding:6px;border-radius:6px;border:1px solid #ddd}
+    .badge{background:#eef2ff;color:#1e3a8a;padding:3px 8px;border-radius:999px;font-size:12px}
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Online Food Management — Patterns demo</h1>
+    <div class="muted">Observer • Strategy • Command</div>
+  </header>
+
+  <main class="app">
+    <section class="card">
+      <h2>Menu</h2>
+      <div id="menuList"></div>
+
+      <div style="margin-top:12px;display:flex;gap:8px;align-items:center">
+        <label class="muted">Discount strategy:</label>
+        <select id="strategySelect">
+          <option value="none">No discount</option>
+          <option value="percent">10% off</option>
+          <option value="b2g1">Buy 2 Get 1 Free (cheapest)</option>
+        </select>
+        <button id="applyStrategy" class="btn-primary small">Apply</button>
+        <div class="spacer"></div>
+        <button id="resetInventory" class="btn-ghost small">Reset Inventory</button>
+      </div>
+
+      <hr style="margin:14px 0">
+
+      <h3>Inventory (observer updates)</h3>
+      <div id="inventoryList" class="muted"></div>
+
+      <hr style="margin:14px 0">
+      <h3>Action Log</h3>
+      <div id="log" class="log"></div>
+    </section>
+
+    <aside class="card">
+      <h3>Cart <span id="cartCount" class="badge">0</span></h3>
+      <div id="cartList"></div>
+
+      <div style="margin-top:12px;display:flex;gap:8px">
+        <button id="undoBtn" class="small">Undo</button>
+        <button id="redoBtn" class="small">Redo</button>
+        <div class="spacer"></div>
+        <button id="checkoutBtn" class="btn-primary small">Checkout</button>
+      </div>
+
+      <hr style="margin:12px 0">
+      <div class="muted">Total: <strong id="totalAmount">₹0.00</strong></div>
+      <div style="margin-top:8px" class="muted">Final (after discount): <strong id="finalAmount">₹0.00</strong></div>
+
+      <footer>
+        <p class="muted">This single-file demo shows three design patterns implemented in vanilla JS. Use the UI to add/remove items, change discount strategies, and undo/redo commands.</p>
+      </footer>
+    </aside>
+  </main>
+
+  <script>
+    /* ------------------------- Helper & Data ------------------------- */
+    const menuData = [
+      { id: 'm1', name: 'Paneer Butter Masala', price: 220, stock: 6 },
+      { id: 'm2', name: 'Veg Biryani', price: 160, stock: 8 },
+      { id: 'm3', name: 'Masala Dosa', price: 120, stock: 10 },
+      { id: 'm4', name: 'Chicken Curry', price: 260, stock: 5 },
+      { id: 'm5', name: 'Gulab Jamun (2 pcs)', price: 70, stock: 12 }
+    ];
+
+    function money(n){return '₹' + n.toFixed(2)}
+
+    /* ------------------------- OBSERVER PATTERN ------------------------- */
+    // Subject
+    class InventorySubject {
+      constructor(){ this.observers = []; this.inventory = {}; }
+      init(items){ items.forEach(i => this.inventory[i.id] = i.stock); }
+      subscribe(obs){ this.observers.push(obs); }
+      unsubscribe(obs){ this.observers = this.observers.filter(o=>o!==obs); }
+      notify(){ this.observers.forEach(o=>o.update(this.inventory)); }
+      change(id, delta){ if(this.inventory[id] == null) return; this.inventory[id] += delta; if(this.inventory[id] < 0) this.inventory[id]=0; this.notify(); }
+      set(id, value){ this.inventory[id] = value; this.notify(); }
+      reset(items){ this.init(items); this.notify(); }
+    }
+
+    // Observer interface
+    class InventoryUIObserver {
+      constructor(el){ this.el = el; }
+      update(inventory){
+        this.el.innerHTML = Object.entries(inventory).map(([id,qty])=>{
+          const item = menuData.find(m=>m.id===id);
+          return `<div>${item.name}: <strong>${qty}</strong> left</div>`
+        }).join('');
+      }
+    }
+
+    /* ------------------------- STRATEGY PATTERN ------------------------- */
+    // Strategy interface: apply(cartItems) -> discountAmount
+    class NoDiscount {
+      apply(cart){ return 0; }
+      name(){ return 'No discount' }
+    }
+    class PercentDiscount {
+      constructor(percent){ this.percent = percent; }
+      apply(cart){ const total = cart.reduce((s,i)=>s + i.price * i.qty, 0); return total * (this.percent/100); }
+      name(){ return `${this.percent}% off` }
+    }
+    class BuyXGetYFree {
+      constructor(x,y){ this.x=x; this.y=y; }
+      apply(cart){
+        // simplistic: find cheapest item with qty >= x and give y free units of it
+        const expanded = [];
+        cart.forEach(i=>{ for(let k=0;k<i.qty;k++) expanded.push(i); });
+        if(expanded.length < this.x) return 0;
+        // group by id to find eligible
+        let discount = 0;
+        cart.forEach(item=>{
+          const free = Math.floor(item.qty / (this.x + this.y)) * this.y; // e.g., buy2get1 -> for each 3 items, 1 free
+          discount += free * item.price;
+        });
+        // fallback: choose cheapest among all if none qualify
+        return discount;
+      }
+      name(){ return `Buy ${this.x} Get ${this.y} Free` }
+    }
+
+    /* ------------------------- COMMAND PATTERN ------------------------- */
+    class CommandManager {
+      constructor(){ this.undoStack = []; this.redoStack = []; }
+      execute(cmd){ cmd.execute(); this.undoStack.push(cmd); this.redoStack = []; updateButtons(); log(`EXECUTE: ${cmd.label}`); }
+      undo(){ const cmd = this.undoStack.pop(); if(!cmd) return; cmd.undo(); this.redoStack.push(cmd); updateButtons(); log(`UNDO: ${cmd.label}`); }
+      redo(){ const cmd = this.redoStack.pop(); if(!cmd) return; cmd.execute(); this.undoStack.push(cmd); updateButtons(); log(`REDO: ${cmd.label}`); }
+    }
+
+    class AddItemCommand {
+      constructor(cart, itemId, qty, inv){ this.cart = cart; this.itemId = itemId; this.qty = qty; this.inv = inv; this.label = `Add ${qty} of ${itemId}`; }
+      execute(){ this.cart.add(this.itemId, this.qty, false); this.inv.change(this.itemId, -this.qty); }
+      undo(){ this.cart.remove(this.itemId, this.qty, false); this.inv.change(this.itemId, +this.qty); }
+    }
+    class RemoveItemCommand {
+      constructor(cart, itemId, qty, inv){ this.cart = cart; this.itemId = itemId; this.qty = qty; this.inv = inv; this.label = `Remove ${qty} of ${itemId}`; }
+      execute(){ this.cart.remove(this.itemId, this.qty, false); this.inv.change(this.itemId, +this.qty); }
+      undo(){ this.cart.add(this.itemId, this.qty, false); this.inv.change(this.itemId, -this.qty); }
+    }
+
+    /* ------------------------- CART (Receiver for commands) ------------------------- */
+    class Cart {
+      constructor(){ this.items = {}; this.listeners = []; }
+      add(id, qty=1, emit=true){ const menuItem = menuData.find(m=>m.id===id); if(!menuItem) return; this.items[id] = (this.items[id]||0) + qty; if(this.items[id] < 0) delete this.items[id]; if(emit) this._notify(); }
+      remove(id, qty=1, emit=true){ if(!this.items[id]) return; this.items[id] -= qty; if(this.items[id] <= 0) delete this.items[id]; if(emit) this._notify(); }
+      clear(){ this.items = {}; this._notify(); }
+      onChange(fn){ this.listeners.push(fn); }
+      _notify(){ this.listeners.forEach(f=>f(this.getItems())); }
+      getItems(){ return Object.entries(this.items).map(([id,qty])=>{ const m=menuData.find(x=>x.id===id); return {id, name:m.name, price:m.price, qty}; }); }
+      count(){ return Object.values(this.items).reduce((s,n)=>s+n,0); }
+      subtotal(){ return this.getItems().reduce((s,i)=>s + i.price * i.qty, 0); }
+    }
+
+    /* ------------------------- UI wiring ------------------------- */
+    const inv = new InventorySubject(); inv.init(menuData);
+    const invUI = new InventoryUIObserver(document.getElementById('inventoryList'));
+    inv.subscribe(invUI);
+
+    const cart = new Cart();
+    const cmdMgr = new CommandManager();
+    let strategy = new NoDiscount();
+
+    function log(txt){ const lg = document.getElementById('log'); const time = new Date().toLocaleTimeString(); lg.innerHTML = `[${time}] ${txt}\n` + lg.innerHTML; }
+
+    function renderMenu(){ const el = document.getElementById('menuList');
+      el.innerHTML = menuData.map(m=>{
+        return `<div class="menu-item">
+          <div>
+            <div style="font-weight:600">${m.name}</div>
+            <div class="muted">${money(m.price)} • <small>stock: <span id="stock-${m.id}">${inv.inventory[m.id]}</span></small></div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:6px;align-items:flex-end">
+            <div class="row"><input id="qty-${m.id}" type="number" value="1" min="1" style="width:64px"/></div>
+            <div class="row"><button class="btn-primary small" data-add="${m.id}">Add</button></div>
+          </div>
+        </div>`
+      }).join('');
+
+      // attach events
+      el.querySelectorAll('[data-add]').forEach(btn=>{
+        btn.addEventListener('click', e=>{
+          const id = btn.getAttribute('data-add');
+          const qty = parseInt(document.getElementById('qty-'+id).value)||1;
+          // create and execute add command
+          cmdMgr.execute(new AddItemCommand(cart, id, qty, inv));
+          renderAll();
+        });
+      });
+    }
+
+    function renderCart(){ const el = document.getElementById('cartList');
+      const items = cart.getItems();
+      if(items.length===0){ el.innerHTML = '<div class="muted">Cart is empty</div>'; }
+      else{
+        el.innerHTML = items.map(i=>{
+          return `<div class="cart-item"><div>${i.name} x${i.qty}</div><div class="controls"><div>${money(i.price * i.qty)}</div>
+            <div><button class="small" data-remove="${i.id}" title="remove 1">-</button>
+            <button class="small" data-add="${i.id}" title="add 1">+</button></div></div></div>`
+        }).join('');
+
+        // wire add/remove
+        el.querySelectorAll('[data-add]').forEach(b=> b.addEventListener('click', ()=>{ const id=b.getAttribute('data-add'); cmdMgr.execute(new AddItemCommand(cart,id,1,inv)); renderAll(); }));
+        el.querySelectorAll('[data-remove]').forEach(b=> b.addEventListener('click', ()=>{ const id=b.getAttribute('data-remove'); cmdMgr.execute(new RemoveItemCommand(cart,id,1,inv)); renderAll(); }));
+      }
+
+      document.getElementById('cartCount').textContent = cart.count();
+
+      // totals
+      const subtotal = cart.subtotal();
+      document.getElementById('totalAmount').textContent = money(subtotal);
+      const discount = strategy.apply(cart.getItems());
+      document.getElementById('finalAmount').textContent = money(Math.max(0, subtotal - discount));
+    }
+
+    function updateButtons(){ document.getElementById('undoBtn').disabled = cmdMgr.undoStack.length===0; document.getElementById('redoBtn').disabled = cmdMgr.redoStack.length===0; }
+
+    function renderAll(){ renderMenu(); renderCart(); updateButtons(); }
+
+
+    // wire strategy apply
+    document.getElementById('applyStrategy').addEventListener('click', ()=>{
+      const val = document.getElementById('strategySelect').value;
+      if(val==='none') strategy = new NoDiscount();
+      else if(val==='percent') strategy = new PercentDiscount(10);
+      else if(val==='b2g1') strategy = new BuyXGetYFree(2,1);
+      log(`Strategy set: ${strategy.name()}`);
+      renderCart();
+    });
+
+    document.getElementById('resetInventory').addEventListener('click', ()=>{
+      inv.reset(menuData); // resets to original stocks
+      cart.clear();
+      cmdMgr.undoStack = []; cmdMgr.redoStack = []; updateButtons(); renderAll(); log('Inventory and cart reset');
+    });
+
+    document.getElementById('undoBtn').addEventListener('click', ()=>{ cmdMgr.undo(); renderAll(); });
+    document.getElementById('redoBtn').addEventListener('click', ()=>{ cmdMgr.redo(); renderAll(); });
+    document.getElementById('checkoutBtn').addEventListener('click', ()=>{
+      if(cart.count()===0){ alert('Cart empty'); return; }
+      const subtotal = cart.subtotal(); const discount = strategy.apply(cart.getItems());
+      alert(`Order placed. Total: ${money(subtotal - discount)} (saved ${money(discount)})`);
+      log(`CHECKOUT: items=${cart.count()}, total=${money(subtotal)}, discount=${money(discount)}`);
+      cart.clear(); renderAll();
+    });
+
+    // update inventory UI whenever inventory subject changes
+    inv.subscribe({ update: (inventory) => {
+      // update stock labels near menu items
+      for(const id in inventory){ const el = document.getElementById('stock-'+id); if(el) el.textContent = inventory[id]; }
+    }});
+
+    // cart listens to changes to re-render totals (observer-style internal)
+    cart.onChange(()=>{ renderCart(); });
+
+    // initial render
+    inv.notify(); renderAll(); updateButtons();
+
+    // small demo log
+    log('Demo ready — try adding items and using Undo/Redo.');
+
+  </script>
+</body>
+</html>
